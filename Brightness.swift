@@ -138,6 +138,23 @@ enum Gamma {
     }
 }
 
+extension Gamma {
+    /// The brightest red, green and blue output of the display's current gamma table.
+    static func top(_ id: CGDirectDisplayID) -> [Float]? {
+        var r = [CGGammaValue](repeating: 0, count: 256), g = r, b = r, n: UInt32 = 0
+        guard CGGetDisplayTransferByTable(id, 256, &r, &g, &b, &n) == .success, n > 0 else { return nil }
+        let i = Int(n) - 1
+        return [r[i], g[i], b[i]]
+    }
+
+    /// True when the current table is the plain profile again, so the dimming was wiped.
+    /// Any other table was set by another app on purpose and is left alone.
+    static func wasReset(current: [Float], dimmed: [Float], factor: Float) -> Bool {
+        func near(_ a: [Float], _ b: [Float]) -> Bool { zip(a, b).allSatisfy { abs($0 - $1) < 0.02 } }
+        return !near(current, dimmed) && near(current, dimmed.map { $0 / factor })
+    }
+}
+
 // MARK: - Built-in display
 
 enum BuiltIn {
@@ -174,7 +191,10 @@ final class BrightnessController {
 
     private(set) var states: [String: State] = [:]
     private var services: [String: CFTypeRef] = [:]
-    private var dimmed: Set<String> = []
+    private struct Dimmed { let display: ExternalDisplay; let level: Double; let top: [Float] }
+    private var dimmed: [String: Dimmed] = [:]
+    private var watch: Timer?
+    private var restores: [Date] = []
     private var lastSet: [String: Date] = [:]
     private let queue = DispatchQueue(label: "displaywarmth.ddc", qos: .userInitiated)
     private let lock = NSLock()
@@ -224,9 +244,44 @@ final class BrightnessController {
 
     private func applySoftware(_ level: Double, _ d: ExternalDisplay) {
         // At 100 % leave the system's own table alone unless we changed it.
-        guard level < 1 || dimmed.contains(d.key) else { return }
-        Gamma.apply(level: level, profile: d.profileURL, to: d.id)
-        if level < 1 { dimmed.insert(d.key) } else { dimmed.remove(d.key) }
+        guard level < 1 || dimmed[d.key] != nil else { return }
+        let ok = Gamma.apply(level: level, profile: d.profileURL, to: d.id)
+        if level < 1, ok, let top = Gamma.top(d.id) {
+            dimmed[d.key] = Dimmed(display: d, level: level, top: top)
+        } else {
+            dimmed[d.key] = nil
+        }
+        watchDimming()
+    }
+
+    /// macOS resets the gamma table of every display when any app that changed it quits,
+    /// and sends no notification. Checks once a second, only while a monitor is dimmed.
+    private func watchDimming() {
+        guard !dimmed.isEmpty else {
+            watch?.invalidate()
+            watch = nil
+            return
+        }
+        guard watch == nil else { return }
+        let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.restoreDimming() }
+        t.tolerance = 0.2
+        RunLoop.main.add(t, forMode: .common)
+        watch = t
+    }
+
+    private func restoreDimming() {
+        for x in Array(dimmed.values) {
+            let d = x.display
+            // The ID can belong to another monitor after a reconnect.
+            guard let uuid = CGDisplayCreateUUIDFromDisplayID(d.id)?.takeRetainedValue(), CFEqual(uuid, d.uuid),
+                  let now = Gamma.top(d.id),
+                  Gamma.wasReset(current: now, dimmed: x.top, factor: Float(Gamma.factor(x.level))) else { continue }
+            // Do not flicker against an app that resets the table all the time.
+            restores.removeAll { $0.timeIntervalSinceNow < -60 }
+            guard restores.count < 10 else { return }
+            restores.append(Date())
+            applySoftware(x.level, d)
+        }
     }
 
     /// macOS reloads the plain gamma table after a profile change, wake or reconnect.

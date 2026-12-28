@@ -50,3 +50,7 @@ The app is signed locally (ad hoc), so macOS may ask for this permission again a
 | `Brightness.swift` | DDC/CI, software dimming, built-in display, brightness keys |
 | `MenuViews.swift` | Menu sliders |
 | `build.sh` | Build and install script |
+
+## License
+
+[MIT](LICENSE)

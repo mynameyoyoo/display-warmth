@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")"
 APP="build/Display Warmth.app"
 rm -rf build && mkdir -p "$APP/Contents/MacOS"
-swiftc -O main.swift Brightness.swift MenuViews.swift -o "$APP/Contents/MacOS/DisplayWarmth" -framework AppKit -framework ColorSync -framework ServiceManagement -framework IOKit
+swiftc -O -target arm64-apple-macosx13.0 main.swift Brightness.swift MenuViews.swift -o "$APP/Contents/MacOS/DisplayWarmth" -framework AppKit -framework ColorSync -framework ServiceManagement -framework IOKit
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

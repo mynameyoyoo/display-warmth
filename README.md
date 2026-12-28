@@ -51,27 +51,45 @@ No account, no tracking, no internet connection.
 
 ## Install
 
-You need a Mac with Apple silicon (M1 or newer) and macOS 13 or later. There is no ready-made download yet, so you build the app on your Mac with three commands.
+You need a Mac with Apple silicon (M1 or newer) and macOS 13 or later.
 
-**1. Install Apple's command line tools.** Skip this if you already have them.
+### Option 1: Download the app
+
+<p>
+  <a href="https://github.com/mynameyoyoo/display-warmth/releases/latest/download/Display-Warmth.zip"><img src="https://img.shields.io/badge/Download-Display%20Warmth%20for%20Mac-E8713C?style=for-the-badge&logo=apple&logoColor=white" alt="Download Display Warmth for Mac"></a>
+</p>
+
+1. Download the file and double-click it to unzip it.
+2. Drag **Display Warmth** to your **Applications** folder.
+3. Open it. macOS blocks it the first time, so close the message.
+4. Go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to Display Warmth.
+
+You only need to allow it once for each version you download. Then look for the thermometer icon in your menu bar.
+
+> [!NOTE]
+> macOS shows this warning because the app is not notarized by Apple, which needs a paid developer account. If you prefer not to allow it, build the app yourself with option 2.
+
+### Option 2: Build it yourself
+
+This needs Apple's command line tools. If you do not have them, run this first:
 
 ```bash
 xcode-select --install
 ```
 
-**2. Download the code.**
+Download the code:
 
 ```bash
 git clone https://github.com/mynameyoyoo/display-warmth.git
 ```
 
-**3. Build, install and start the app.**
+Build, install and start the app:
 
 ```bash
 cd display-warmth && ./build.sh --install
 ```
 
-Look for the thermometer icon in your menu bar. The app is installed in the `Applications` folder inside your home folder.
+This installs the app in the `Applications` folder inside your home folder.
 
 > [!TIP]
 > Turn on **Open at Login** in the menu to start the app automatically.
@@ -120,7 +138,7 @@ Turn on **Use Software Dimming** for that monitor. If you use another brightness
 <details>
 <summary><b>The brightness keys stopped working after an update</b></summary>
 
-The app is signed on your own Mac, so macOS can ask for permission again after each build. Turn Display Warmth off and on again under **Accessibility**.
+The app has no Apple developer signature, so macOS can ask for permission again after each new version. Turn Display Warmth off and on again under **Accessibility**.
 </details>
 
 <details>
@@ -128,7 +146,7 @@ The app is signed on your own Mac, so macOS can ask for permission again after e
 
 1. Choose **Original (monitor default)** for each monitor.
 2. Turn off **Open at Login**, then quit the app from its menu.
-3. Delete `Display Warmth.app` from the `Applications` folder in your home folder.
+3. Delete `Display Warmth.app` from your Applications folder. If you built it yourself, it is in the `Applications` folder inside your home folder.
 4. Optional: delete the `… - Work …K` files in `~/Library/ColorSync/Profiles`.
 </details>
 

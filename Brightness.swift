@@ -113,8 +113,8 @@ enum DDC {
 // MARK: - Software dimming
 
 enum Gamma {
-    /// Even at 0 % the picture stays readable.
-    static func factor(_ level: Double) -> Double { 0.15 + 0.85 * min(max(level, 0), 1) }
+    /// At 0 % the picture is only just visible, never fully black.
+    static func factor(_ level: Double) -> Double { 0.07 + 0.93 * min(max(level, 0), 1) }
 
     /// Loads the gamma table of `profile`, scaled to `level`, so dimming keeps the warmth.
     @discardableResult

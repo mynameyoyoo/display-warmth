@@ -59,16 +59,34 @@ final class PillSlider: NSView {
         }
     }
 
-    private func track(_ e: NSEvent, done: Bool) {
-        guard isEnabled else { return }
+    private func update(from e: NSEvent, done: Bool) {
+        guard let window else { return }
+        // Outside the menu, an event can belong to another window or to none (screen coordinates).
+        let p = e.window === window ? e.locationInWindow
+            : window.convertPoint(fromScreen: e.window?.convertPoint(toScreen: e.locationInWindow) ?? e.locationInWindow)
         let h = bounds.height
-        value = min(max((convert(e.locationInWindow, from: nil).x - h / 2) / (bounds.width - h), 0), 1)
+        value = min(max((convert(p, from: nil).x - h / 2) / (bounds.width - h), 0), 1)
         onChange?(value, done)
     }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-    override func mouseDown(with e: NSEvent) { track(e, done: false) }
-    override func mouseDragged(with e: NSEvent) { track(e, done: false) }
-    override func mouseUp(with e: NSEvent) { track(e, done: true) }
+
+    /// Follows the mouse until the button is released, also outside the slider and the menu.
+    override func mouseDown(with e: NSEvent) {
+        guard isEnabled else { return }
+        update(from: e, done: false)
+        while true {
+            guard let next = NSApp.nextEvent(matching: [.leftMouseDragged, .leftMouseUp], until: Date(timeIntervalSinceNow: 0.25), inMode: .eventTracking, dequeue: true) else {
+                if NSEvent.pressedMouseButtons & 1 == 0 {       // the release went elsewhere
+                    onChange?(value, true)
+                    return
+                }
+                continue
+            }
+            let done = next.type == .leftMouseUp
+            update(from: next, done: done)
+            if done { return }
+        }
+    }
 }
 
 /// Insets match the text and separators of normal menu items.

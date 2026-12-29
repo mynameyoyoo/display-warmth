@@ -3,7 +3,8 @@
 set -e
 cd "$(dirname "$0")"
 APP="build/Display Warmth.app"
-rm -rf build && mkdir -p "$APP/Contents/MacOS"
+rm -rf build && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp icon/AppIcon.icns "$APP/Contents/Resources/"
 swiftc -O -target arm64-apple-macosx13.0 main.swift Brightness.swift MenuViews.swift -o "$APP/Contents/MacOS/DisplayWarmth" -framework AppKit -framework ColorSync -framework ServiceManagement -framework IOKit
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -13,9 +14,10 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleDisplayName</key><string>Display Warmth</string>
   <key>CFBundleIdentifier</key><string>local.displaywarmth</string>
   <key>CFBundleExecutable</key><string>DisplayWarmth</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleVersion</key><string>6</string>
-  <key>CFBundleShortVersionString</key><string>1.5</string>
+  <key>CFBundleVersion</key><string>7</string>
+  <key>CFBundleShortVersionString</key><string>1.6</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSUIElement</key><true/>
 </dict></plist>
@@ -24,6 +26,7 @@ codesign --force --sign - "$APP"
 [[ "$1" == "--install" ]] || { echo "Built: $PWD/$APP"; exit 0; }
 mkdir -p ~/Applications
 pkill -x DisplayWarmth || true
+for i in {1..50}; do pgrep -x DisplayWarmth >/dev/null || break; sleep 0.1; done  # opening too early fails with error -600
 rm -rf ~/Applications/"Display Warmth.app"
 cp -R "$APP" ~/Applications/
 echo "Installed: ~/Applications/Display Warmth.app"

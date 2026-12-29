@@ -1,4 +1,8 @@
 <p align="center">
+  <img src="docs/icon.png" alt="Display Warmth app icon" width="128">
+</p>
+
+<p align="center">
   <img src="docs/banner.jpg" alt="Display Warmth: brightness and warmth for your external monitor, from the menu bar" width="100%">
 </p>
 
@@ -161,6 +165,7 @@ The app has no Apple developer signature, so macOS can ask for permission again 
 | [`main.swift`](main.swift) | Color math, ICC profiles, display list, menu |
 | [`Brightness.swift`](Brightness.swift) | DDC/CI, software dimming, built-in display, brightness keys |
 | [`MenuViews.swift`](MenuViews.swift) | Menu sliders |
+| [`icon/`](icon) | App icon and the script that draws it |
 | [`build.sh`](build.sh) | Build and install script |
 
 To build without installing, run `./build.sh`. The app is saved in `build/`.
